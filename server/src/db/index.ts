@@ -4,5 +4,9 @@ import * as schema from './schema.js'
 
 const connectionString = process.env.DATABASE_URL!
 
-const client = postgres(connectionString)
+// Neon requires SSL in production; local Docker does not
+const client = postgres(connectionString, {
+  ssl: process.env.NODE_ENV === 'production' ? 'require' : false,
+})
+
 export const db = drizzle(client, { schema })

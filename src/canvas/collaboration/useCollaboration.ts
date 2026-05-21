@@ -46,7 +46,10 @@ export function useCollaboration() {
     const yShapes = doc.getArray<Shape>('shapes')
 
     // Connect socket
-    const socket = io(WS_URL, { transports: ['websocket', 'polling'] })
+    const socket = io(WS_URL, {
+      transports: ['websocket'],   // polling times out behind Cloudflare proxy (100s limit)
+      upgrade: false,
+    })
     socketRef.current = socket
 
     socket.on('connect', () => {

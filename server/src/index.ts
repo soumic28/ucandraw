@@ -16,7 +16,8 @@ await app.register(cors, {
 
 await app.register(sensible)
 
-app.get('/health', async () => ({ status: 'ok', timestamp: new Date().toISOString() }))
+// Keep-alive endpoint — ping this every 14 min via cron-job.org to prevent Render sleep
+app.get('/health', async () => ({ status: 'ok', timestamp: new Date().toISOString(), uptime: process.uptime() }))
 
 await app.register(projectRoutes, { prefix: '/api' })
 

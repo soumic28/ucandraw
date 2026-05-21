@@ -7,7 +7,8 @@ import { nanoid } from 'nanoid'
 export function setupWebSocket(httpServer: HttpServer, corsOrigin: string) {
   const io = new SocketIOServer(httpServer, {
     cors: { origin: corsOrigin, methods: ['GET', 'POST'] },
-    transports: ['websocket', 'polling'],
+    transports: ['websocket'],
+    allowUpgrades: false,
   })
 
   io.on('connection', (socket) => {

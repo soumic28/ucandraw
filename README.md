@@ -152,7 +152,118 @@ ucandraw/
 
 ---
 
-## Getting Started
+## Deployment
+
+### Recommended free-tier stack (no credit card anywhere)
+
+| Layer | Service | Free tier | Credit card? |
+|-------|---------|-----------|--------------|
+| Frontend | Cloudflare Pages | Unlimited | No |
+| Backend | **Render** | 750 hrs/month | No |
+| PostgreSQL | Neon | 10 GB, never sleeps | No |
+| Redis | Upstash | 10k req/day, never sleeps | No |
+| Keep-alive | cron-job.org | Free pings | No |
+
+> **Render sleeps after 15 min of inactivity.** We solve this by adding a free cron ping every 14 min via cron-job.org — the server stays awake as long as there's traffic.
+
+---
+
+### Step 1 — PostgreSQL on Neon (2 min)
+
+1. Sign up at [neon.tech](https://neon.tech) — GitHub login works
+2. **New Project** → give it a name → click **Create project**
+3. On the dashboard copy the **Connection string** — looks like:
+   ```
+   postgresql://user:password@ep-xyz.us-east-2.aws.neon.tech/neondb?sslmode=require
+   ```
+4. Save it — this becomes `DATABASE_URL`
+
+---
+
+### Step 2 — Redis on Upstash (2 min)
+
+1. Sign up at [upstash.com](https://upstash.com) — GitHub login works
+2. **Create Database** → pick a name → region closest to your Railway region → **Create**
+3. Copy the **Redis URL** from the **Details** tab — it starts with `rediss://`
+4. Save it — this becomes `REDIS_URL`
+
+---
+
+### Step 3 — Backend on Render (5 min)
+
+1. Sign up at [render.com](https://render.com) — GitHub login, no credit card
+2. **New → Web Service → Connect GitHub repo**
+3. Settings:
+
+   | Setting | Value |
+   |---------|-------|
+   | Root directory | `server` |
+   | Runtime | Docker |
+   | Branch | `main` |
+
+4. Under **Environment Variables** add:
+
+   | Variable | Value |
+   |----------|-------|
+   | `DATABASE_URL` | Paste from Neon |
+   | `REDIS_URL` | Paste from Upstash |
+   | `PORT` | `3001` |
+   | `NODE_ENV` | `production` |
+   | `CORS_ORIGIN` | `https://<your-app>.pages.dev` *(fill in after step 4)* |
+
+5. Click **Create Web Service** — Render builds and gives you a URL like `https://ucandraw-server.onrender.com`
+6. Open **Render Shell** tab and run once:
+   ```bash
+   npm run db:push
+   ```
+
+### Step 3b — Keep-alive ping (2 min, prevents Render sleep)
+
+1. Go to [cron-job.org](https://cron-job.org) — free, no card, GitHub login
+2. **CREATE CRONJOB**:
+
+   | Field | Value |
+   |-------|-------|
+   | URL | `https://ucandraw-server.onrender.com/health` |
+   | Schedule | Every **14 minutes** |
+   | Request method | GET |
+
+3. Save — that's it. The server now stays awake 24/7.
+
+---
+
+### Step 4 — Frontend on Cloudflare Pages (3 min)
+
+1. Push this repo to GitHub
+2. Go to [Cloudflare Pages](https://pages.cloudflare.com) → **Create application → Connect to Git**
+3. Build settings:
+
+   | Setting | Value |
+   |---------|-------|
+   | Build command | `npm run build` |
+   | Build output directory | `dist` |
+   | Root directory | *(leave blank)* |
+
+4. **Settings → Environment Variables → Production**:
+
+   | Variable | Value |
+   |----------|-------|
+   | `VITE_API_URL` | `https://ucandraw-server.onrender.com/api` |
+   | `VITE_WS_URL` | `https://ucandraw-server.onrender.com` |
+
+5. Trigger a redeploy — Cloudflare bakes the env vars into the Vite bundle at build time
+6. Copy your Pages URL (e.g. `https://ucandraw.pages.dev`) and paste it into Railway's `CORS_ORIGIN` variable
+
+The `public/_redirects` and `public/_headers` files are already in the repo — Cloudflare picks them up automatically.
+
+---
+
+### WebSocket note
+Cloudflare's proxy has a 100-second timeout on HTTP long-polling. The app already uses `transports: ['websocket']` only, so WebSockets work fine through Cloudflare with no extra config.
+
+---
+
+## Getting Started (local)
 
 ### Prerequisites
 - Node.js 20+

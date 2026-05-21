@@ -1,0 +1,8 @@
+name = "ucandraw"
+compatibility_date = "2024-01-01"
+pages_build_output_dir = "dist"
+
+[env.production]
+# Set these in the Cloudflare Pages dashboard under Settings > Environment Variables:
+# VITE_API_URL  = https://your-backend.railway.app/api
+# VITE_WS_URL   = https://your-backend.railway.app
