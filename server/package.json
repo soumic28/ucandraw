@@ -1,0 +1,36 @@
+{
+  "name": "ucandraw-server",
+  "version": "1.0.0",
+  "description": "uCanDraw backend API",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "db:push": "drizzle-kit push",
+    "db:studio": "drizzle-kit studio",
+    "db:generate": "drizzle-kit generate"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@fastify/cors": "^11.2.0",
+    "@fastify/sensible": "^6.0.4",
+    "drizzle-orm": "^0.45.2",
+    "fastify": "^5.8.5",
+    "ioredis": "^5.10.1",
+    "nanoid": "^5.1.11",
+    "postgres": "^3.4.9",
+    "socket.io": "^4.8.3",
+    "yjs": "^13.6.30",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^25.9.1",
+    "dotenv": "^17.4.2",
+    "drizzle-kit": "^0.31.10",
+    "tsx": "^4.22.3",
+    "typescript": "^6.0.3"
+  }
+}
