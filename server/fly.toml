@@ -1,6 +1,12 @@
 # Fly.io config for ucandraw backend
 # Deploy from repo root with CWD set to "server"
 
+# After deploy, set secrets:
+#   fly secrets set \
+#     DATABASE_URL="postgresql://neondb_owner:npg_kMASm6yU0Bew@ep-dry-waterfall-ap0w7ed7-pooler.c-7.us-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require" \
+#     REDIS_URL="rediss://default:gQAAAAAAAgZsAAIgcDEwODI1ZDZjN2YzNTg0MzU2YTAyYWUxNzI2ZDhkYjEyNQ@organic-marten-132716.upstash.io:6379" \
+#     CORS_ORIGIN="https://ucandraw.soumicsarkar.workers.dev"
+
 app = "ucandraw-server"
 primary_region = "sin"        # Singapore — change to: iad (US East), lhr (London), fra (Frankfurt)
 kill_signal = "SIGINT"
